@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>かけいぼ 🐷 ｜ わたしのかんたん家計簿</title>
+<meta name="description" content="タップでサッと記録できる、かわいい自分用の家計簿。">
+<meta name="theme-color" content="#FF6F91">
+
+<!-- スマホのホーム画面に置いたときの見た目 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="かけいぼ">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E🐷%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#FFF4EE;
+    --card:#FFFFFF;
+    --ink:#43384A;
+    --ink-soft:#9A8E9C;
+    --line:#F3E6DE;
+    --pink:#FF6F91;
+    --pink-deep:#E4557A;
+    --pink-soft:#FFE3EA;
+    --mint:#31C7B4;
+    --yellow:#FFC24B;
+    --blue:#57ACF0;
+    --purple:#A183E4;
+    --shadow:0 6px 20px rgba(220,120,140,.14);
+    --shadow-sm:0 3px 10px rgba(220,120,140,.10);
+    --f:"M PLUS Rounded 1c",-apple-system,"Hiragino Maru Gothic ProN",sans-serif;
+    --r:22px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--f);
+    font-weight:500;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    padding:0 0 max(2rem,env(safe-area-inset-bottom));
+  }
+  .app{width:min(460px,100%);margin-inline:auto;padding:0 16px;}
+  h1,h2,h3{margin:0;font-weight:800;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea{font-family:inherit;}
+  :where(button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--pink);outline-offset:2px;}
+
+  /* ===== ヘッダー ===== */
+  header{text-align:center;padding:1.6rem 0 .8rem;}
+  header .logo{font-size:1.5rem;font-weight:800;letter-spacing:.02em;display:inline-flex;align-items:center;gap:.35em;}
+  header .logo .pig{font-size:1.5rem;}
+  header .tag{font-size:.8rem;color:var(--ink-soft);margin-top:.1rem;}
+
+  /* ===== 月きりかえ ===== */
+  .month{
+    display:flex;align-items:center;justify-content:center;gap:1rem;
+    margin:.6rem 0 1rem;
+  }
+  .month button{
+    border:none;background:var(--card);color:var(--pink);
+    width:38px;height:38px;border-radius:50%;font-size:1.2rem;font-weight:800;
+    box-shadow:var(--shadow-sm);line-height:1;
+    transition:transform .15s ease;
+  }
+  .month button:active{transform:scale(.9);}
+  .month .label{font-size:1.05rem;font-weight:800;min-width:8.5em;text-align:center;}
+
+  /* ===== 合計カード ===== */
+  .total{
+    background:linear-gradient(135deg,var(--pink) 0%,#FF9269 100%);
+    color:#fff;border-radius:var(--r);padding:1.4rem 1.5rem;
+    box-shadow:var(--shadow);text-align:center;margin-bottom:1.1rem;
+    position:relative;overflow:hidden;
+  }
+  .total::after{content:"🐷";position:absolute;right:-8px;bottom:-14px;font-size:5rem;opacity:.18;}
+  .total .cap{font-size:.85rem;font-weight:700;opacity:.95;}
+  .total .num{font-size:2.5rem;font-weight:800;line-height:1.2;letter-spacing:.01em;font-variant-numeric:tabular-nums;}
+  .total .num .yen{font-size:1.3rem;margin-right:.1em;}
+  .total .sub{font-size:.78rem;opacity:.9;margin-top:.2rem;}
+
+  /* ===== 共通カード ===== */
+  .card{background:var(--card);border-radius:var(--r);padding:1.2rem 1.2rem 1.3rem;box-shadow:var(--shadow-sm);margin-bottom:1.1rem;}
+  .card > .h{font-size:.95rem;font-weight:800;margin-bottom:.9rem;display:flex;align-items:center;gap:.4em;}
+  .card > .h .mini{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--pink);background:none;border:none;padding:.2em .2em;}
+
+  /* ===== 入力フォーム ===== */
+  .amount-row{display:flex;align-items:center;background:var(--bg);border-radius:16px;padding:.4rem .9rem;margin-bottom:.9rem;}
+  .amount-row .y{font-size:1.4rem;font-weight:800;color:var(--ink-soft);}
+  .amount-row input{
+    border:none;background:none;font-size:2rem;font-weight:800;color:var(--ink);
+    width:100%;text-align:right;padding:.2rem .3rem;outline:none;font-variant-numeric:tabular-nums;
+  }
+  .amount-row .yen-label{font-size:1rem;font-weight:700;color:var(--ink-soft);}
+
+  .lbl{font-size:.78rem;font-weight:700;color:var(--ink-soft);margin:.2rem 0 .5rem;}
+  .cats{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;}
+  .chip{
+    border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:.45em .9em;font-size:.9rem;font-weight:700;
+    display:inline-flex;align-items:center;gap:.35em;transition:transform .12s ease;
+    position:relative;
+  }
+  .chip:active{transform:scale(.94);}
+  .chip.on{color:#fff;border-color:transparent;}
+  .chip .del{display:none;margin-left:.15em;font-weight:800;opacity:.8;}
+  .editing .chip .del{display:inline;}
+  .chip-add{border:2px dashed var(--pink);color:var(--pink);background:var(--pink-soft);}
+
+  .row2{display:flex;gap:.7rem;margin-bottom:1rem;}
+  .row2 .field{flex:1;}
+  .field label{display:block;font-size:.78rem;font-weight:700;color:var(--ink-soft);margin-bottom:.35rem;}
+  .field input{
+    width:100%;border:2px solid var(--line);border-radius:14px;padding:.7em .8em;
+    font-size:1rem;font-weight:500;color:var(--ink);background:var(--card);
+  }
+  .save{
+    width:100%;border:none;border-radius:16px;padding:1em;
+    background:var(--pink);color:#fff;font-size:1.1rem;font-weight:800;
+    box-shadow:0 8px 18px rgba(255,111,145,.35);transition:transform .15s ease,background .15s ease;
+  }
+  .save:active{transform:translateY(2px) scale(.99);}
+  .save:disabled{background:#E9DEDE;color:#fff;box-shadow:none;cursor:not-allowed;}
+
+  /* ===== カテゴリ別の棒 ===== */
+  .bars .bar-item{margin-bottom:.9rem;}
+  .bars .bar-item:last-child{margin-bottom:0;}
+  .bars .bar-top{display:flex;align-items:center;font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+  .bars .bar-top .amt{margin-left:auto;font-variant-numeric:tabular-nums;}
+  .bars .bar-top .pct{color:var(--ink-soft);font-size:.78rem;margin-left:.5em;font-weight:700;}
+  .bars .track{height:12px;background:var(--bg);border-radius:999px;overflow:hidden;}
+  .bars .fill{height:100%;border-radius:999px;transition:width .5s cubic-bezier(.3,.8,.3,1);}
+
+  /* ===== 記録リスト ===== */
+  .day-group{margin-bottom:1.1rem;}
+  .day-group .date{font-size:.78rem;font-weight:800;color:var(--ink-soft);margin:.2rem 0 .5rem;}
+  .item{
+    display:flex;align-items:center;gap:.7rem;padding:.7rem .3rem;border-bottom:1px solid var(--line);
+  }
+  .item:last-child{border-bottom:none;}
+  .item .ic{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:1.15rem;flex:none;
+  }
+  .item .info{min-width:0;flex:1;}
+  .item .cat{font-size:.92rem;font-weight:700;}
+  .item .memo{font-size:.78rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .item .amt{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .item .trash{border:none;background:none;color:var(--ink-soft);font-size:1.05rem;padding:.2em .35em;border-radius:8px;flex:none;}
+  .item .trash:active{background:var(--pink-soft);}
+
+  .empty{text-align:center;color:var(--ink-soft);font-size:.9rem;padding:1.4rem 0;}
+  .empty .big{font-size:2rem;display:block;margin-bottom:.3rem;}
+
+  /* ===== バックアップ ===== */
+  .tools{display:flex;gap:.7rem;}
+  .tools button{
+    flex:1;border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:14px;padding:.8em .5em;font-size:.85rem;font-weight:700;
+    display:flex;flex-direction:column;align-items:center;gap:.2em;
+  }
+  .tools button:active{background:var(--bg);}
+  .tools .ico{font-size:1.2rem;}
+  .foot{text-align:center;font-size:.72rem;color:var(--ink-soft);margin:1.4rem 0 .5rem;}
+
+  /* トースト */
+  .toast{
+    position:fixed;left:50%;bottom:calc(1.5rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:#fff;padding:.7em 1.3em;border-radius:999px;font-size:.9rem;font-weight:700;
+    box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <h1 class="logo"><span class="pig">🐷</span>かけいぼ</h1>
+    <p class="tag">きょうも、おつかれさま</p>
+  </header>
+
+  <div class="month">
+    <button id="prevM" aria-label="前の月">‹</button>
+    <span class="label" id="monthLabel">-</span>
+    <button id="nextM" aria-label="次の月">›</button>
+  </div>
+
+  <!-- 合計 -->
+  <div class="total">
+    <div class="cap">今月つかったお金</div>
+    <div class="num"><span class="yen">¥</span><span id="totalNum">0</span></div>
+    <div class="sub" id="totalSub">まだ記録がありません</div>
+  </div>
+
+  <!-- 入力 -->
+  <div class="card">
+    <div class="h">✏️ 記録する</div>
+    <div class="amount-row">
+      <span class="y">¥</span>
+      <input id="amount" type="number" inputmode="numeric" placeholder="0" min="0" step="1" aria-label="金額">
+      <span class="yen-label">円</span>
+    </div>
+
+    <div class="lbl">なにに使った？<button class="mini" id="editCats" style="border:none;background:none;color:var(--pink);font-weight:700;float:right;">カテゴリ編集</button></div>
+    <div class="cats" id="cats"></div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="date">日づけ</label>
+        <input id="date" type="date">
+      </div>
+      <div class="field">
+        <label for="memo">メモ（任意）</label>
+        <input id="memo" type="text" placeholder="スーパー など" maxlength="30">
+      </div>
+    </div>
+
+    <button class="save" id="save" disabled>＋ 記録する</button>
+  </div>
+
+  <!-- カテゴリ別 -->
+  <div class="card" id="breakdownCard" hidden>
+    <div class="h">📊 なにに使った？（今月）</div>
+    <div class="bars" id="bars"></div>
+  </div>
+
+  <!-- 記録リスト -->
+  <div class="card">
+    <div class="h">🧾 記録（今月）</div>
+    <div id="list"></div>
+  </div>
+
+  <!-- バックアップ -->
+  <div class="card">
+    <div class="h">💾 バックアップ</div>
+    <div class="tools">
+      <button id="exportBtn"><span class="ico">⬇️</span>書き出し（保存）</button>
+      <button id="importBtn"><span class="ico">⬆️</span>読み込み（復元）</button>
+      <input id="importFile" type="file" accept="application/json" hidden>
+    </div>
+    <p style="font-size:.72rem;color:var(--ink-soft);margin:.8rem 0 0;line-height:1.6;">
+      記録はこの端末の中だけに保存されます。機種変更の前などに「書き出し」でファイルを保存しておくと安心です。
+    </p>
+  </div>
+
+  <p class="foot">🐷 じぶん用かけいぼ ／ データはあなたの端末の中だけ</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  const LS_E="kakeibo.entries.v1", LS_C="kakeibo.categories.v1";
+  const PALETTE=["#FF6F91","#31C7B4","#FFC24B","#57ACF0","#A183E4","#FF9269","#5AC77A","#E4557A","#7AC0D8","#F09A57"];
+  const DEFAULT_CATS=[
+    {name:"食費",emoji:"🍚",color:"#FF6F91"},
+    {name:"日用品",emoji:"🧺",color:"#31C7B4"},
+    {name:"外食",emoji:"🍽",color:"#FFC24B"},
+    {name:"交通",emoji:"🚃",color:"#57ACF0"},
+    {name:"趣味・娯楽",emoji:"🎁",color:"#A183E4"},
+    {name:"医療",emoji:"💊",color:"#FF9269"},
+    {name:"その他",emoji:"💰",color:"#9A8E9C"}
+  ];
+
+  // ---- データ読み込み ----
+  let entries=load(LS_E,[]);
+  let cats=load(LS_C,null); if(!cats||!cats.length){cats=DEFAULT_CATS.slice();save(LS_C,cats);}
+  let selCat=cats[0]?cats[0].name:null;
+  let editing=false;
+  let viewYM=ymOf(new Date()); // {y,m}
+
+  function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast("保存できませんでした（容量オーバーかも）");}}
+  function ymOf(d){return {y:d.getFullYear(),m:d.getMonth()};}
+  function yen(n){return n.toLocaleString("ja-JP");}
+  function catBy(name){return cats.find(c=>c.name===name)||{name:name,emoji:"🏷",color:"#9A8E9C"};}
+
+  const $=s=>document.querySelector(s);
+
+  // ---- 初期化 ----
+  $("#date").value=todayStr();
+  function todayStr(){const d=new Date();const p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+
+  // ===== レンダリング =====
+  function render(){renderMonth();renderCats();renderTotal();renderBreakdown();renderList();}
+
+  function renderMonth(){
+    $("#monthLabel").textContent=viewYM.y+"年"+(viewYM.m+1)+"月";
+  }
+
+  function monthEntries(){
+    return entries.filter(e=>{const d=new Date(e.date);return d.getFullYear()===viewYM.y&&d.getMonth()===viewYM.m;});
+  }
+
+  function renderCats(){
+    const box=$("#cats");box.innerHTML="";
+    box.classList.toggle("editing",editing);
+    cats.forEach(c=>{
+      const b=document.createElement("button");
+      b.className="chip"+(c.name===selCat&&!editing?" on":"");
+      if(c.name===selCat&&!editing)b.style.background=c.color;
+      b.innerHTML="<span>"+c.emoji+"</span><span>"+esc(c.name)+"</span>"+(editing?"<span class='del'>✕</span>":"");
+      b.addEventListener("click",()=>{
+        if(editing){ if(confirm("「"+c.name+"」を削除しますか？\n（この種類の過去の記録は残ります）")){deleteCat(c.name);} }
+        else { selCat=c.name; renderCats(); validate(); }
+      });
+      box.appendChild(b);
+    });
+    if(editing){
+      const add=document.createElement("button");
+      add.className="chip chip-add";add.innerHTML="＋ 追加";
+      add.addEventListener("click",addCat);
+      box.appendChild(add);
+    }
+  }
+
+  function renderTotal(){
+    const list=monthEntries();
+    const sum=list.reduce((a,e)=>a+e.amount,0);
+    $("#totalNum").textContent=yen(sum);
+    $("#totalSub").textContent=list.length?(list.length+"件の記録"):"まだ記録がありません";
+  }
+
+  function renderBreakdown(){
+    const list=monthEntries();
+    const card=$("#breakdownCard"),bars=$("#bars");
+    if(!list.length){card.hidden=true;return;}
+    card.hidden=false;bars.innerHTML="";
+    const total=list.reduce((a,e)=>a+e.amount,0);
+    const byCat={};
+    list.forEach(e=>{byCat[e.category]=(byCat[e.category]||0)+e.amount;});
+    Object.keys(byCat).sort((a,b)=>byCat[b]-byCat[a]).forEach(name=>{
+      const c=catBy(name),amt=byCat[name],pct=total?Math.round(amt/total*100):0;
+      const item=document.createElement("div");item.className="bar-item";
+      item.innerHTML=
+        "<div class='bar-top'><span>"+c.emoji+" "+esc(name)+"</span>"+
+        "<span class='amt'>¥"+yen(amt)+"<span class='pct'>"+pct+"%</span></span></div>"+
+        "<div class='track'><div class='fill' style='width:"+pct+"%;background:"+c.color+"'></div></div>";
+      bars.appendChild(item);
+    });
+  }
+
+  function renderList(){
+    const list=monthEntries().slice().sort((a,b)=> a.date<b.date?1:a.date>b.date?-1:(b.id-a.id));
+    const box=$("#list");box.innerHTML="";
+    if(!list.length){
+      box.innerHTML="<div class='empty'><span class='big'>🐷</span>まだ記録がありません。<br>上のフォームから、さいしょの1件を記録してみましょう！</div>";
+      return;
+    }
+    let curDate="";let group=null;
+    list.forEach(e=>{
+      if(e.date!==curDate){
+        curDate=e.date;
+        group=document.createElement("div");group.className="day-group";
+        const d=new Date(e.date);const wd=["日","月","火","水","木","金","土"][d.getDay()];
+        const dt=document.createElement("div");dt.className="date";
+        dt.textContent=(d.getMonth()+1)+"月"+d.getDate()+"日 ("+wd+")";
+        group.appendChild(dt);box.appendChild(group);
+      }
+      const c=catBy(e.category);
+      const row=document.createElement("div");row.className="item";
+      row.innerHTML=
+        "<div class='ic' style='background:"+hexA(c.color,.16)+"'>"+c.emoji+"</div>"+
+        "<div class='info'><div class='cat'>"+esc(e.category)+"</div>"+
+        (e.memo?"<div class='memo'>"+esc(e.memo)+"</div>":"")+"</div>"+
+        "<div class='amt'>¥"+yen(e.amount)+"</div>"+
+        "<button class='trash' aria-label='削除'>🗑</button>";
+      row.querySelector(".trash").addEventListener("click",()=>{
+        if(confirm("この記録を削除しますか？\n"+e.category+" ¥"+yen(e.amount))){
+          entries=entries.filter(x=>x.id!==e.id);save(LS_E,entries);render();toast("削除しました");
+        }
+      });
+      group.appendChild(row);
+    });
+  }
+
+  // ===== 操作 =====
+  function validate(){
+    const amt=parseInt($("#amount").value,10);
+    $("#save").disabled=!(amt>0 && selCat);
+  }
+
+  function addEntry(){
+    const amt=parseInt($("#amount").value,10);
+    if(!(amt>0)){toast("金額を入れてね");return;}
+    if(!selCat){toast("種類を選んでね");return;}
+    const date=$("#date").value||todayStr();
+    entries.push({id:Date.now(),amount:amt,category:selCat,date:date,memo:$("#memo").value.trim()});
+    save(LS_E,entries);
+    // 入力した月を表示
+    const d=new Date(date);viewYM={y:d.getFullYear(),m:d.getMonth()};
+    $("#amount").value="";$("#memo").value="";validate();
+    render();toast("記録しました 🐷");
+  }
+
+  function addCat(){
+    const name=(prompt("新しいカテゴリの名前は？（例：ペット）")||"").trim();
+    if(!name)return;
+    if(cats.some(c=>c.name===name)){toast("同じ名前があります");return;}
+    const emoji=(prompt("アイコン（絵文字）を1つ。空でもOK","🏷")||"🏷").trim()||"🏷";
+    cats.push({name:name,emoji:emoji,color:PALETTE[cats.length%PALETTE.length]});
+    save(LS_C,cats);renderCats();
+  }
+
+  function deleteCat(name){
+    if(cats.length<=1){toast("最後の1つは消せません");return;}
+    cats=cats.filter(c=>c.name!==name);
+    if(selCat===name)selCat=cats[0].name;
+    save(LS_C,cats);renderCats();
+  }
+
+  // ===== バックアップ =====
+  function exportData(){
+    const data={version:1,exported:new Date().toISOString(),entries:entries,categories:cats};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download="kakeibo-backup-"+todayStr()+".json";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    toast("ファイルに保存しました");
+  }
+  function importData(file){
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        const d=JSON.parse(r.result);
+        if(!d||!Array.isArray(d.entries))throw 0;
+        if(!confirm("読み込むと、今の記録は上書きされます。よろしいですか？"))return;
+        entries=d.entries;
+        if(Array.isArray(d.categories)&&d.categories.length)cats=d.categories;
+        selCat=cats[0].name;
+        save(LS_E,entries);save(LS_C,cats);
+        render();toast("復元しました 🐷");
+      }catch(e){toast("読み込めませんでした（ファイルを確認してね）");}
+    };
+    r.readAsText(file);
+  }
+
+  // ===== ちいさな道具 =====
+  function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+  function hexA(hex,a){const n=parseInt(hex.slice(1),16);return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")";}
+  let toastT;
+  function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),1800);}
+
+  // ===== イベント =====
+  $("#amount").addEventListener("input",validate);
+  $("#save").addEventListener("click",addEntry);
+  $("#prevM").addEventListener("click",()=>{let m=viewYM.m-1,y=viewYM.y;if(m<0){m=11;y--;}viewYM={y,m};render();});
+  $("#nextM").addEventListener("click",()=>{let m=viewYM.m+1,y=viewYM.y;if(m>11){m=0;y++;}viewYM={y,m};render();});
+  $("#editCats").addEventListener("click",()=>{editing=!editing;$("#editCats").textContent=editing?"完了":"カテゴリ編集";renderCats();});
+  $("#exportBtn").addEventListener("click",exportData);
+  $("#importBtn").addEventListener("click",()=>$("#importFile").click());
+  $("#importFile").addEventListener("change",e=>{if(e.target.files[0])importData(e.target.files[0]);e.target.value="";});
+
+  render();validate();
+})();
+</script>
+</body>
+</html>
